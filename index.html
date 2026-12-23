@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Coral Hearts — Coral Island Bachelors &amp; Gift Guide</title>
+  <meta name="description" content="iPhone-ready companion app for Coral Island's 14 datable male characters (v1.3): loved &amp; liked gifts, item acquisition recipes, birthday calendar, heart tracker, and romance guide." />
+
+  <!-- iOS Home Screen Web App (PWA) Support -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Coral Hearts" />
+  <meta name="theme-color" content="#0D5C63" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+
+  <!-- Google Fonts with graceful offline system fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sticky iOS Frosted Header -->
+    <header class="top-header">
+      <div class="header-inner">
+        <div class="brand-group">
+          <img src="./icons/icon-192.png" alt="Coral Hearts icon" class="brand-icon" />
+          <div class="brand-text">
+            <h1>Coral Hearts</h1>
+            <div class="brand-sub">Coral Island Bachelors &bull; v1.3</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="headerDayPill" class="day-pill season-Spring" title="Tap to set current in-game date">Spring 1</button>
+          <button id="themeToggleBtn" class="icon-btn" aria-label="Toggle color theme"></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- TAB 1: BACHELORS -->
+      <section id="view-bachelors" class="view-section active" aria-label="Bachelors directory">
+        <div id="birthdayBannerSlot"></div>
+
+        <div class="search-bar-wrap">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+          </span>
+          <input id="bachelorSearch" class="search-input" type="search" placeholder="Search bachelor, job, or loved item (e.g. Melon, Beer)..." autocomplete="off" />
+          <button id="bachelorSearchClear" class="search-clear" aria-label="Clear search">&times;</button>
+        </div>
+
+        <div class="filter-strip" role="group" aria-label="Filter by region">
+          <button class="chip active" data-filter="all">All Bachelors</button>
+          <button class="chip" data-filter="town">Starlet Town</button>
+          <button class="chip" data-filter="merfolk">Merfolk Kingdom</button>
+          <button class="chip" data-filter="fav">♥ Favorites</button>
+        </div>
+
+        <div class="filter-strip" role="group" aria-label="Filter by birthday season">
+          <button class="chip chip-soft-active" data-season-filter="all">Any Birthday</button>
+          <button class="chip" data-season-filter="Spring">🌸 Spring</button>
+          <button class="chip" data-season-filter="Summer">☀️ Summer</button>
+          <button class="chip" data-season-filter="Fall">🍂 Fall</button>
+          <button class="chip" data-season-filter="Winter">❄️ Winter</button>
+        </div>
+
+        <div class="toolbar-row">
+          <span id="bachelorCount" class="count-label"></span>
+          <label class="mini-toggle" title="Raj is non-binary (they/them); toggle on if you want them shown here">
+            <input type="checkbox" id="includeRajToggle" />
+            Include Raj (they/them)
+          </label>
+        </div>
+
+        <div id="bachelorGrid" class="bachelor-grid"></div>
+      </section>
+
+      <!-- TAB 2: ITEM FINDER ("WHO WANTS THIS?") -->
+      <section id="view-items" class="view-section" aria-label="Reverse gift item finder">
+        <div class="detail-card" style="margin-bottom:14px">
+          <h2 class="detail-heading" style="margin-bottom:4px">
+            <span>Item Finder &amp; Acquisition Guide</span>
+            <span class="detail-heading-tag tag-like">Reverse Lookup</span>
+          </h2>
+          <p style="margin:0;font-size:0.83rem;color:var(--ink-muted)">
+            Search any crop, fish, dish, gem, or ocean item to see <strong>how to get it</strong> and <strong>which bachelors love or like it</strong>.
+          </p>
+        </div>
+
+        <div class="search-bar-wrap">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+          </span>
+          <input id="itemSearch" class="search-input" type="search" placeholder="Search item, ingredient, utensil, or bachelor..." autocomplete="off" />
+          <button id="itemSearchClear" class="search-clear" aria-label="Clear item search">&times;</button>
+        </div>
+
+        <div class="filter-strip" role="group" aria-label="Filter items by category">
+          <button class="chip active" data-item-cat="all">All Items</button>
+          <button class="chip" data-item-cat="easy">✨ Easy Early-Game</button>
+          <button class="chip" data-item-cat="cooking">🍳 Cooking</button>
+          <button class="chip" data-item-cat="crop">🌱 Crops &amp; Fruit</button>
+          <button class="chip" data-item-cat="artisan">🏺 Artisan</button>
+          <button class="chip" data-item-cat="fish">🎣 Fishing</button>
+          <button class="chip" data-item-cat="mining">💎 Mining &amp; Fossils</button>
+          <button class="chip" data-item-cat="forage">🍄 Foraging</button>
+          <button class="chip" data-item-cat="ocean">🌊 Ocean / Merfolk</button>
+        </div>
+
+        <div class="toolbar-row">
+          <span id="itemCount" class="count-label"></span>
+        </div>
+
+        <div id="itemGrid" class="item-grid"></div>
+      </section>
+
+      <!-- TAB 3: CALENDAR & BIRTHDAYS -->
+      <section id="view-calendar" class="view-section" aria-label="Seasonal birthday calendar">
+        <div class="season-picker-card">
+          <h2 class="detail-heading" style="margin-bottom:4px">
+            <span>In-Game Date &amp; Birthday Planner</span>
+            <span class="detail-heading-tag tag-love">5× Birthday Bonus</span>
+          </h2>
+          <p style="margin:0;font-size:0.82rem;color:var(--ink-muted)">
+            Set your current Coral Island date (or tap any day on the calendar) to track upcoming bachelor birthdays.
+          </p>
+          <div class="season-controls">
+            <select id="currentSeasonSelect" class="select-pill" aria-label="Current in-game season">
+              <option value="Spring">Spring</option>
+              <option value="Summer">Summer</option>
+              <option value="Fall">Fall</option>
+              <option value="Winter">Winter</option>
+            </select>
+            <select id="currentDaySelect" class="select-pill" aria-label="Current in-game day">
+              <option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option><option value="4">Day 4</option>
+              <option value="5">Day 5</option><option value="6">Day 6</option><option value="7">Day 7</option><option value="8">Day 8</option>
+              <option value="9">Day 9</option><option value="10">Day 10</option><option value="11">Day 11</option><option value="12">Day 12</option>
+              <option value="13">Day 13</option><option value="14">Day 14</option><option value="15">Day 15</option><option value="16">Day 16</option>
+              <option value="17">Day 17</option><option value="18">Day 18</option><option value="19">Day 19</option><option value="20">Day 20</option>
+              <option value="21">Day 21</option><option value="22">Day 22</option><option value="23">Day 23</option><option value="24">Day 24</option>
+              <option value="25">Day 25</option><option value="26">Day 26</option><option value="27">Day 27</option><option value="28">Day 28</option>
+            </select>
+            <button id="nextDayBtn" class="primary-btn">+1 Day</button>
+            <button id="resetWeekBtn" class="secondary-btn">Reset Weekly Gifts</button>
+          </div>
+        </div>
+
+        <div class="filter-strip" role="group" aria-label="Calendar season view">
+          <button class="chip active" data-cal-season="Spring">🌸 Spring</button>
+          <button class="chip" data-cal-season="Summer">☀️ Summer</button>
+          <button class="chip" data-cal-season="Fall">🍂 Fall</button>
+          <button class="chip" data-cal-season="Winter">❄️ Winter</button>
+        </div>
+
+        <div id="calendarGrid" class="calendar-grid"></div>
+
+        <div class="detail-card" style="margin-top:16px">
+          <h3 class="detail-heading"><span>Upcoming Birthdays</span></h3>
+          <div id="upcomingBirthdaysList" class="upcoming-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: ROMANCE & GIFT POINTS GUIDE -->
+      <section id="view-guide" class="view-section" aria-label="Romance guide and gift calculator">
+        <div class="guide-stack">
+          <!-- Interactive Gift Point Calculator -->
+          <div class="detail-card">
+            <h2 class="detail-heading">
+              <span>Gift Points Calculator</span>
+              <span class="detail-heading-tag tag-like">v1.3 Rules</span>
+            </h2>
+            <div class="calc-grid">
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <label style="font-size:0.82rem;font-weight:700;display:flex;flex-direction:column;gap:4px">
+                  Gift Reaction
+                  <select id="calcReaction" class="select-pill">
+                    <option value="love">♥ Loved (+140 base)</option>
+                    <option value="like">★ Liked (+70 base)</option>
+                    <option value="neutral">• Neutral (+35 base)</option>
+                    <option value="dislike">▼ Disliked (&minus;35 base)</option>
+                    <option value="hate">✕ Hated (&minus;70 base)</option>
+                  </select>
+                </label>
+                <label style="font-size:0.82rem;font-weight:700;display:flex;flex-direction:column;gap:4px">
+                  Item Quality
+                  <select id="calcQuality" class="select-pill">
+                    <option value="1">Normal (1×)</option>
+                    <option value="1.15">Bronze (1.15×)</option>
+                    <option value="1.3">Silver (1.3×)</option>
+                    <option value="1.5">Gold (1.5×)</option>
+                    <option value="2">Osmium (2×)</option>
+                  </select>
+                </label>
+                <label class="mini-toggle" style="width:fit-content">
+                  <input type="checkbox" id="calcBirthday" />
+                  🎂 Giving on his Birthday (5× bonus!)
+                </label>
+              </div>
+
+              <div class="calc-result-box">
+                <span style="font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-muted)">Friendship Earned</span>
+                <div id="calcResultPts" class="calc-big-num">+140 pts</div>
+                <div id="calcResultNote" style="font-size:0.79rem;color:var(--ink-muted)"></div>
+              </div>
+            </div>
+            <p style="margin:12px 0 0;font-size:0.79rem;color:var(--ink-muted)">
+              <strong>Daily tips:</strong> Chatting adds <strong>+35 pts/day</strong>. Regular Hangouts add <strong>+40 pts</strong>, Romantic Dates add <strong>+80 pts</strong>, and Town Errands add <strong>+150 pts</strong>. Max 2 gifts/week + 1 bonus gift on birthdays!
+            </p>
+          </div>
+
+          <!-- Low-Maintenance Gift Bag -->
+          <div class="detail-card">
+            <h3 class="detail-heading">
+              <span>Low-Maintenance Gift Bag</span>
+              <span class="detail-heading-tag tag-love">Zero Traps</span>
+            </h3>
+            <ul class="schedule-list">
+              <li><strong>Pink Diamond:</strong> Universally <strong>LOVED (+140 pts)</strong> by all 14 male bachelors! Save them for birthdays (+700 to +1,400 pts).</li>
+              <li><strong>Candied Tree Seed, Bug Jerky, Vegetable Jerky:</strong> The 3 cheapest universal <strong>LIKES (+70 pts)</strong> with <strong>zero personal exceptions</strong> across every single bachelor!</li>
+              <li><strong>High-Overlap Easy Loves:</strong> <em>Tomato Soup</em> (Luke &amp; Mark), <em>Green Tea</em> (Ben &amp; Kenny), <em>Fruit Juice</em> (Rafael &amp; Theo), <em>Egg Custard</em> (Mark &amp; Scott), <em>Falafel</em> (Charles &amp; Scott), <em>Vegan Taco</em> (Kenny &amp; Wakuu).</li>
+              <li><strong>Biggest Traps to Watch:</strong> Never give <em>Flowers or Milk</em> to Charles; never give <em>Coffee</em> to Mark; never give <em>Alcohol or Milk</em> to Theo; never give <em>Dairy/Eggs/Fish</em> to Ben or Kenny; never give <em>Starfruit or Green Smoothie</em> to Wakuu!</li>
+            </ul>
+          </div>
+
+          <!-- v1.2 / v1.3 Romance Progression Roadmap -->
+          <div class="detail-card">
+            <h3 class="detail-heading">
+              <span>Romance &amp; Marriage Roadmap (v1.2 / v1.3)</span>
+            </h3>
+            <div class="roadmap-list">
+              <div class="roadmap-step">
+                <span class="step-badge">Hearts 0–5</span>
+                <div style="font-size:0.83rem"><strong>Build Friendship &amp; Hangouts:</strong> Chat daily, gift 2×/week, and ask him to Hang Out (empty hands) starting at Heart 2. Watch his Hangout cutscenes (Hearts 2–4) to unlock Heart 6.</div>
+              </div>
+              <div class="roadmap-step">
+                <span class="step-badge">Hearts 6–8</span>
+                <div style="font-size:0.83rem"><strong>Heart-Locking &amp; Locket:</strong> Finish Hangouts (Hearts 6–8). At Heart 8, Sanchez Brothers Blacksmith mails you about the <strong>Locket (1,500g)</strong>. Gift him a Locket to start dating and unlock Hearts 9–10!</div>
+              </div>
+              <div class="roadmap-step">
+                <span class="step-badge">Hearts 9–10</span>
+                <div style="font-size:0.83rem"><strong>Proposal Prerequisites:</strong> Upgrade your <strong>Farmhouse to Level 3</strong>, watch all Heart Events and Hangout Events, then buy the <strong>Diamond Ring (5,000g)</strong> at the Blacksmith. Your wedding takes place <strong>3 days later</strong>!</div>
+              </div>
+              <div class="roadmap-step">
+                <span class="step-badge">Hearts 11–15</span>
+                <div style="font-size:0.83rem"><strong>Married Life &amp; Kids:</strong> Weekly gift limits are removed, Hearts 11–15 unlock (with new Heart 12 post-marriage cutscenes!), and Farmhouse <strong>Level 4</strong> lets you have up to 2 children (arriving 14 days after saying yes).</div>
+              </div>
+              <div class="roadmap-step">
+                <span class="step-badge">⚠️ Jealousy</span>
+                <div style="font-size:0.83rem"><strong>v1.2+ Jealousy System:</strong> Dating 4+ candidates at 10 hearts can trigger a breakup cutscene at the Tavern (dropping hearts &amp; causing cold shoulder), and dating siblings (Pablo &amp; Rafael) triggers sibling jealousy. You can <strong>toggle Jealousy off in Settings</strong> if you prefer cozy stress-free dating!</div>
+              </div>
+              <div class="roadmap-step">
+                <span class="step-badge">🌊 Merfolk</span>
+                <div style="font-size:0.83rem"><strong>Unlocking Semeru &amp; Agung:</strong> Heal the coral reefs and complete <em>Roots Above</em> and <em>One of Us</em> to unlock Merfolk romance (Semeru). For <strong>Agung</strong> (added in v1.3), also finish <em>Merfolk Chaperone Part 4</em>.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: MY APP / IPHONE INSTALL & TRACKER -->
+      <section id="view-myapp" class="view-section" aria-label="My tracker and iPhone app setup">
+        <div id="myStatsRow" class="stat-row"></div>
+
+        <!-- iPhone App Install Guide -->
+        <div class="ios-install-card" style="margin-bottom:14px">
+          <div class="detail-heading" style="margin-bottom:6px">
+            <span>Install as an iPhone App</span>
+            <span id="iosStandaloneBadge" class="detail-heading-tag tag-love">iPhone PWA Ready</span>
+          </div>
+          <p style="margin:0;font-size:0.83rem;color:var(--ink-muted)">
+            Coral Hearts is built as a full iOS Progressive Web App with offline caching, Home Screen icon, and automatic local save storage.
+          </p>
+          <ol class="ios-steps">
+            <li><span class="ios-step-num">1</span><span>Open this website in <strong>Safari</strong> on your iPhone (iOS requires Safari for Home Screen installation).</span></li>
+            <li><span class="ios-step-num">2</span><span>Tap the <strong>Share</strong> button (square with upward arrow) at the bottom of Safari.</span></li>
+            <li><span class="ios-step-num">3</span><span>Scroll down and tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong> in the top-right corner.</span></li>
+            <li><span class="ios-step-num">4</span><span>Launch <strong>Coral Hearts</strong> from your Home Screen — it opens full-screen like a native app and works offline while you play!</span></li>
+          </ol>
+        </div>
+
+        <!-- Weekly Gift Checklist -->
+        <div class="detail-card" style="margin-bottom:14px">
+          <div class="detail-heading">
+            <span>Weekly Gift Checklist</span>
+            <button id="myAppResetWeekBtn" class="secondary-btn" style="padding:5px 10px;font-size:0.75rem">Reset Week</button>
+          </div>
+          <div id="weeklyChecklist"></div>
+        </div>
+
+        <!-- Appearance & Backup -->
+        <div class="detail-card">
+          <h3 class="detail-heading"><span>Appearance &amp; Save Backup</span></h3>
+          <p style="margin:0 0 12px;font-size:0.82rem;color:var(--ink-muted)">
+            Your tracked hearts, weekly gifts, calendar date, and notes save automatically on this device. Export a backup file anytime to move your progress to another phone or browser.
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <button id="myAppThemeBtn" class="secondary-btn">🌓 Toggle Sun / Night Reef Theme</button>
+            <button id="exportDataBtn" class="primary-btn">⬇ Export Backup (.json)</button>
+            <label class="secondary-btn" style="cursor:pointer">
+              ⬆ Import Backup
+              <input id="importDataInput" type="file" accept="application/json" style="display:none" />
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Native iOS Bottom Tab Bar -->
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <div class="bottom-nav-inner">
+        <button class="tab-btn active" data-tab="bachelors" id="tabBtnBachelors">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5 4.6 13.2a4.8 4.8 0 0 1 6.8-6.8L12 7l.6-.6a4.8 4.8 0 0 1 6.8 6.8L12 20.5Z"/></svg>
+          <span>Bachelors</span>
+        </button>
+        <button class="tab-btn" data-tab="items" id="tabBtnItems">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+          <span>Items</span>
+        </button>
+        <button class="tab-btn" data-tab="calendar" id="tabBtnCalendar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+          <span>Calendar</span>
+        </button>
+        <button class="tab-btn" data-tab="guide" id="tabBtnGuide">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Guide</span>
+        </button>
+        <button class="tab-btn" data-tab="myapp" id="tabBtnMyApp">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>
+          <span>iPhone App</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Bachelor Profile Bottom Sheet Modal -->
+  <div id="sheetBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Bachelor details">
+    <div class="sheet-panel">
+      <div class="sheet-handle-bar"><span class="sheet-handle"></span></div>
+      <div id="sheetHeader" class="sheet-header"></div>
+      <div id="sheetBody" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
